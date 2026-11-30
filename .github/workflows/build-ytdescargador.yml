@@ -1,0 +1,41 @@
+name: Build YTDescargador Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "cursor/**"
+    paths:
+      - "youtube-downloader/**"
+      - ".github/workflows/build-ytdescargador.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: youtube-downloader
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: python -m pip install -r requirements.txt
+      - name: Build EXE
+        run: >
+          python -m PyInstaller --onefile --noconsole
+          --name YTDescargador --hidden-import yt_dlp
+          --noconfirm --clean main.py
+      - name: Report size
+        shell: pwsh
+        run: |
+          $f = Get-Item dist\YTDescargador.exe
+          $mb = [math]::Round($f.Length / 1MB, 2)
+          Write-Host "YTDescargador.exe size: $mb MB"
+          "SIZE_MB=$mb" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YTDescargador-exe
+          path: youtube-downloader/dist/YTDescargador.exe
+          if-no-files-found: error
