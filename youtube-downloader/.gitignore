@@ -1,0 +1,10 @@
+build/
+dist/*
+!dist/.gitkeep
+!dist/YTDescargador.exe
+*.spec.bak
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+tools/
